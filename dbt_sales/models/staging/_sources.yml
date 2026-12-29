@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw, immutable sales, CRM, call-log, and billing tables loaded by src/ingest.py"
+    schema: bronze
+    tables:
+      - name: accounts
+        description: "Raw B2B customer accounts (CSV exports with duplicates and whitespace issues)"
+      - name: sales_reps
+        description: "Raw sales representative roster (CSV exports including territory updates)"
+      - name: deals
+        description: "Raw sales pipeline deals (Parquet files with messy currency strings and dupes)"
+      - name: calls
+        description: "Raw call activity logs (JSONL events with mixed timezones and orphan deal IDs)"
+      - name: invoices
+        description: "Raw billing invoices (CSV exports with credit memos and orphan deal IDs)"

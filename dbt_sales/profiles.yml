@@ -1,0 +1,8 @@
+dbt_sales:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/warehouse/sales_dw.duckdb') }}"
+      schema: main
+      threads: 2

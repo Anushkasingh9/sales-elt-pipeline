@@ -39,16 +39,24 @@ python src/inspect_bronze.py
 
 # 9. Run automated tests
 pytest -v
+
+# 10. Build Silver staging layer with dbt Core (DuckDB)
+cd dbt_sales
+dbt seed --profiles-dir .
+dbt run --profiles-dir .
+dbt test --profiles-dir .
+cd ..
 ```
 
-## Day 1 & Day 2 Deliverables
+## Day 1–3 Deliverables
 - **Day 1:** Reproducible generator (`src/generate_data.py`) producing 3 real-world formats (`accounts.csv`, `sales_reps.csv`, `invoices.csv`, `deals.parquet`, `calls.jsonl`) with deliberately injected bugs, plus DuckDB raw audit (`src/inspect_raw.py`).
 - **Day 2:** Idempotent Bronze loader (`src/ingest.py`) with SHA-256 file hashing, atomic DuckDB transactions, schema contract validation, audit columns (`_batch_id`, `_source_file`, `_file_sha256`, `_ingested_at`), dead-letter quarantine (`bronze.quarantine_records`), ingestion ledger (`bronze.ingestion_runs`), and `pytest` verification (`tests/test_ingest.py`).
+- **Day 3:** dbt Core Silver layer (`dbt_sales/`) with `fx_rates` seed, reusable DuckDB macros (`generate_schema_name`, `title_case`), 5 deduplicated staging views (`QUALIFY ROW_NUMBER()`), messy currency parsing normalized to USD, safe multi-format timestamp parsing to UTC, and 26 automated dbt data tests (`24 PASS, 2 WARN` flagging exact orphan FKs).
 
 ## Progress
 - [x] **Day 1:** Project setup, messy multi-format sales data generator, DuckDB raw data audit
 - [x] **Day 2:** Idempotent Bronze ingestion + schema validation + dead-letter quarantine table + `pytest`
-- [ ] **Day 3:** dbt Core Silver staging models (cleaning, deduplication, currency normalization)
+- [x] **Day 3:** dbt Core Silver staging models (cleaning, deduplication, currency normalization, dbt tests)
 - [ ] **Day 4:** Gold Star Schema (`fct_*`, `dim_*`) + SCD Type 2 snapshots
 - [ ] **Day 5:** Data quality tests + pipeline orchestration + backfill CLI
 - [ ] **Day 6:** Streamlit dashboard + GitHub Actions CI + final README/resume polish

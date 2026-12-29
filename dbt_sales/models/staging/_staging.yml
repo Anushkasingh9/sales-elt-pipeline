@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: "Cleaned, deduplicated B2B customer accounts."
+    columns:
+      - name: account_id
+        tests: [unique, not_null]
+      - name: segment
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['SMB', 'Mid-Market', 'Enterprise']
+      - name: default_currency
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['USD', 'EUR', 'INR']
+
+  - name: stg_sales_reps
+    description: "Latest state of each sales representative."
+    columns:
+      - name: rep_id
+        tests: [unique, not_null]
+      - name: territory
+        tests: [not_null]
+
+  - name: stg_deals
+    description: "Cleaned, deduplicated deals with parsed currency amounts normalized to USD."
+    columns:
+      - name: deal_id
+        tests: [unique, not_null]
+      - name: account_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: rep_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sales_reps')
+                field: rep_id
+      - name: currency
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['USD', 'EUR', 'INR']
+      - name: stage
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Discovery', 'Qualified', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost', 'Unknown']
+      - name: amount_quality_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['valid', 'missing', 'unparseable', 'negative']
+
+  - name: stg_calls
+    description: "Deduplicated sales call logs with timestamps parsed to UTC."
+    columns:
+      - name: call_id
+        tests: [unique, not_null]
+      - name: duration_sec
+        tests: [not_null]
+      - name: deal_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_deals')
+                field: deal_id
+              config:
+                severity: warn
+
+  - name: stg_invoices
+    description: "Deduplicated billing invoices normalized to USD; credit memos flagged."
+    columns:
+      - name: invoice_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Draft', 'Sent', 'Paid', 'Overdue', 'Void']
+      - name: deal_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_deals')
+                field: deal_id
+              config:
+                severity: warn

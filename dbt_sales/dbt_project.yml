@@ -1,0 +1,28 @@
+name: 'dbt_sales'
+version: '1.0.0'
+config-version: 2
+
+profile: 'dbt_sales'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  dbt_sales:
+    +schema: silver
+
+models:
+  dbt_sales:
+    staging:
+      +schema: silver
+      +materialized: view
+    marts:
+      +schema: gold
+      +materialized: table
