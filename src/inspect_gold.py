@@ -64,16 +64,30 @@ def main() -> None:
         print(f"  gold.fct_calls    (is_orphan_deal = true) : {orphan_calls}")
         print(f"  gold.fct_invoices (is_orphan_deal = true) : {orphan_invs}")
 
-        print("\n=== SCD TYPE 2 SNAPSHOT COLUMNS (gold.snap_sales_reps_history) ===")
-        cols = con.execute(
+        print("\n=== SCD TYPE 2 SNAPSHOT HISTORY CHECK ===")
+        rep_hist = con.execute(
             """
             SELECT rep_id, territory, dbt_valid_from, dbt_valid_to
             FROM gold.snap_sales_reps_history
-            LIMIT 3
+            WHERE rep_id IN (
+                SELECT rep_id FROM gold.snap_sales_reps_history GROUP BY 1 HAVING COUNT(*) > 1
+            )
+            ORDER BY rep_id, dbt_valid_from
+            LIMIT 6
             """
         ).fetchall()
-        for rep_id, terr, vf, vt in cols:
-            print(f"  {rep_id} | territory={terr:<13} | valid_from={vf} | valid_to={vt}")
+        expired_reps = con.execute(
+            "SELECT COUNT(*) FROM gold.snap_sales_reps_history WHERE dbt_valid_to IS NOT NULL"
+        ).fetchone()[0]
+        expired_deals = con.execute(
+            "SELECT COUNT(*) FROM gold.snap_deals_history WHERE dbt_valid_to IS NOT NULL"
+        ).fetchone()[0]
+        print(f"  Expired SCD2 rows -> deals: {expired_deals} | sales_reps: {expired_reps}")
+        if rep_hist:
+            for rep_id, terr, vf, vt in rep_hist:
+                print(f"  {rep_id} | territory={terr:<13} | valid_from={str(vf)[:19]} | valid_to={str(vt)[:19] if vt else 'CURRENT'}")
+        else:
+            print("  (Run a new incremental date via src.pipeline to see territory moves tracked!)")
         print()
     finally:
         con.close()
