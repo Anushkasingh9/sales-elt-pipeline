@@ -27,19 +27,27 @@ python src/generate_data.py --mode incremental --run-date 2026-12-29
 
 # 5. Inspect raw files & data quality issues using DuckDB SQL
 python src/inspect_raw.py
+
+# 6. Load raw batches idempotently into Bronze DuckDB warehouse
+python src/ingest.py --batch all
+
+# 7. Run it again to verify idempotency (all SKIPPED_DUPLICATE, 0 extra rows)
+python src/ingest.py --batch all
+
+# 8. Inspect Bronze row counts, dead-letter quarantine & run ledger
+python src/inspect_bronze.py
+
+# 9. Run automated tests
+pytest -v
 ```
 
-## Day 1 Deliverable
-- Reproducible generator (`src/generate_data.py`) producing 3 real-world formats:
-  - `accounts.csv`, `sales_reps.csv`, `invoices.csv`
-  - `deals.parquet`
-  - `calls.jsonl`
-- Deliberately injected data bugs: duplicates, mixed currencies & formatted strings, negative amounts, null critical fields, orphan foreign keys, and mixed timezone timestamps.
-- DuckDB audit script (`src/inspect_raw.py`) quantifying every data quality issue before cleaning.
+## Day 1 & Day 2 Deliverables
+- **Day 1:** Reproducible generator (`src/generate_data.py`) producing 3 real-world formats (`accounts.csv`, `sales_reps.csv`, `invoices.csv`, `deals.parquet`, `calls.jsonl`) with deliberately injected bugs, plus DuckDB raw audit (`src/inspect_raw.py`).
+- **Day 2:** Idempotent Bronze loader (`src/ingest.py`) with SHA-256 file hashing, atomic DuckDB transactions, schema contract validation, audit columns (`_batch_id`, `_source_file`, `_file_sha256`, `_ingested_at`), dead-letter quarantine (`bronze.quarantine_records`), ingestion ledger (`bronze.ingestion_runs`), and `pytest` verification (`tests/test_ingest.py`).
 
 ## Progress
 - [x] **Day 1:** Project setup, messy multi-format sales data generator, DuckDB raw data audit
-- [ ] **Day 2:** Idempotent Bronze ingestion + schema validation + dead-letter quarantine table
+- [x] **Day 2:** Idempotent Bronze ingestion + schema validation + dead-letter quarantine table + `pytest`
 - [ ] **Day 3:** dbt Core Silver staging models (cleaning, deduplication, currency normalization)
 - [ ] **Day 4:** Gold Star Schema (`fct_*`, `dim_*`) + SCD Type 2 snapshots
 - [ ] **Day 5:** Data quality tests + pipeline orchestration + backfill CLI
