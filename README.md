@@ -1,5 +1,10 @@
 # B2B Sales & Revenue ELT Pipeline
 
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://sales-elt-pipeline-singh.streamlit.app/)
+[![CI](https://github.com/Anushkasingh9/sales-elt-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Anushkasingh9/sales-elt-pipeline/actions/workflows/ci.yml)
+
+**Live Demo:** https://sales-elt-pipeline-singh.streamlit.app/
+
 An end-to-end, production-style Data Engineering project that ingests messy multi-format CRM, call-log, and billing data (`CSV`, `JSONL`, `Parquet`), validates and quarantines corrupt records, transforms data through a **Medallion Architecture (`bronze` → `silver` → `gold`)** with **dbt Core + DuckDB**, tracks historical changes with **SCD Type 2 snapshots**, and serves an interactive **Streamlit + Plotly** executive & data-reliability dashboard.
 
 Designed to run **100% free and fast on an 8 GB RAM laptop** (zero always-on daemons, full GitHub Actions CI/CD, and Docker recipe included).
