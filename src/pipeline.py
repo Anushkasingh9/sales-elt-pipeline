@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -103,8 +104,10 @@ def _dbt_executable() -> str:
 
 def run_dbt_command(subcommand: str) -> None:
     cmd = [_dbt_executable(), subcommand, "--profiles-dir", "."]
+    env = os.environ.copy()
+    env.setdefault("DBT_SEND_ANONYMOUS_USAGE_STATS", "false")
     log.info("Running: %s", " ".join(cmd))
-    proc = subprocess.run(cmd, cwd=DBT_DIR, text=True, capture_output=True)
+    proc = subprocess.run(cmd, cwd=DBT_DIR, text=True, capture_output=True, env=env)
     if proc.returncode != 0:
         tail = "\n".join((proc.stdout + "\n" + proc.stderr).splitlines()[-25:])
         raise RuntimeError(f"dbt {subcommand} failed (exit {proc.returncode}):\n{tail}")

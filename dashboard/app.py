@@ -6,6 +6,7 @@ Reads directly from the Gold Star Schema, Bronze audit tables, and SCD Type 2 sn
 from __future__ import annotations
 
 import sys
+import threading
 from pathlib import Path
 
 import duckdb
@@ -26,18 +27,40 @@ st.set_page_config(
 )
 
 
-def ensure_warehouse_exists() -> None:
-    """Auto-build sample warehouse on fresh deploys (e.g., Streamlit Community Cloud)."""
-    if DB_PATH.exists():
-        return
-    from src.pipeline import run_pipeline
+@st.cache_resource
+def _bootstrap_lock() -> threading.Lock:
+    return threading.Lock()
 
-    with st.spinner("First run detected — building DuckDB warehouse & dbt models..."):
-        run_pipeline(
-            generate_initial_flag=True,
-            start_date="2026-12-29",
-            end_date="2026-12-30",
-        )
+
+def _warehouse_is_ready() -> bool:
+    if not DB_PATH.exists():
+        return False
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    try:
+        con.execute("SELECT 1 FROM gold.fct_deals LIMIT 1")
+        return True
+    except duckdb.Error:
+        return False
+    finally:
+        con.close()
+
+
+def ensure_warehouse_exists() -> None:
+    """Auto-build sample warehouse safely once on fresh deploys (thread-safe)."""
+    if _warehouse_is_ready():
+        return
+
+    with _bootstrap_lock():
+        if _warehouse_is_ready():
+            return
+        from src.pipeline import run_pipeline
+
+        with st.spinner("First run detected — building DuckDB warehouse & dbt models..."):
+            run_pipeline(
+                generate_initial_flag=True,
+                start_date="2026-12-29",
+                end_date="2026-12-30",
+            )
 
 
 @st.cache_data(ttl=60)
