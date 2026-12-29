@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar date dimension covering 2026-01-01 to 2027-12-31."
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: full_date
+        tests: [unique, not_null]
+
+  - name: dim_accounts
+    description: "B2B customer accounts dimension with lifetime deal metrics."
+    columns:
+      - name: account_sk
+        tests: [unique, not_null]
+      - name: account_id
+        tests: [unique, not_null]
+
+  - name: dim_sales_reps
+    description: "Sales representatives dimension (current state)."
+    columns:
+      - name: rep_sk
+        tests: [unique, not_null]
+      - name: rep_id
+        tests: [unique, not_null]
+
+  - name: fct_deals
+    description: "Deal pipeline fact table enriched with call & billing rollups (no fan-out)."
+    columns:
+      - name: deal_sk
+        tests: [unique, not_null]
+      - name: deal_id
+        tests: [unique, not_null]
+      - name: account_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_sk
+      - name: rep_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sales_reps')
+                field: rep_sk
+
+  - name: fct_calls
+    description: "Sales call events fact table with explicit is_orphan_deal flag."
+    columns:
+      - name: call_sk
+        tests: [unique, not_null]
+      - name: call_id
+        tests: [unique, not_null]
+      - name: rep_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sales_reps')
+                field: rep_sk
+
+  - name: fct_invoices
+    description: "Billing invoices fact table with days_to_pay and explicit is_orphan_deal flag."
+    columns:
+      - name: invoice_sk
+        tests: [unique, not_null]
+      - name: invoice_id
+        tests: [unique, not_null]
+
+  - name: mart_rep_performance
+    description: "Executive sales rep performance leaderboard mart."
+    columns:
+      - name: rep_id
+        tests: [unique, not_null]
+      - name: win_rate_pct
+        tests: [not_null]
+      - name: quota_attainment_pct
+        tests: [not_null]
