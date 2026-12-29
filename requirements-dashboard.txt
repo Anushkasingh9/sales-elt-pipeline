@@ -1,0 +1,4 @@
+# Lightweight dashboard dependencies (kept separate so pipeline CI stays fast)
+-r requirements.txt
+streamlit>=1.40.0
+plotly>=5.24.0
