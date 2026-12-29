@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated data & local warehouse (reproducible via src/generate_data.py)
+data/raw/
+data/warehouse/
+!data/raw/.gitkeep
+!data/warehouse/.gitkeep
+
+# dbt (added in later days)
+dbt_sales/target/
+dbt_sales/dbt_packages/
+dbt_sales/logs/
+
+# Env & OS
+.env
+.DS_Store
+Thumbs.db

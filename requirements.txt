@@ -1,0 +1,6 @@
+# Day 1 — lightweight core dependencies (8 GB RAM friendly)
+duckdb>=1.1.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+faker>=30.0.0
+pytest>=8.3.0
